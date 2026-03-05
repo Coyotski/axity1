@@ -1,0 +1,183 @@
+================================================================================
+                    ESTRUCTURA Y PROPÓSITO DE RAMAS - AXITY1
+================================================================================
+
+Este documento explica el propósito de cada rama en el repositorio y el tipo
+de contenido que debería incluir.
+
+================================================================================
+1. RAMA: MAIN (Rama Principal)
+================================================================================
+
+PROPÓSITO:
+  - Rama de producción estable
+  - Contiene código verificado y listo para deployment a producción
+  - Solo recibe merges de STAGING después de pruebas exitosas
+  - Protegida: requiere code review y CI/CD pasando
+
+CONTENIDO BÁSICO:
+  ✓ Código de aplicación completo y funcional
+  ✓ Versión estable del proyecto
+  ✓ Documentación actualizada (README, CHANGELOG)
+  ✓ Archivos de configuración de producción
+  ✓ Tests pasando 100%
+  ✓ Releases/tags con números de versión (v1.0.0, v1.0.1, etc)
+
+WORKFLOW:
+  - Se mergea desde: STAGING branch
+  - Destino para: Deployments a producción
+  - Frecuencia de cambios: Baja (release schedule)
+
+================================================================================
+2. RAMA: STAGING
+================================================================================
+
+PROPÓSITO:
+  - Rama de pre-producción
+  - Ambiente intermedio para validar cambios antes de producción
+  - Simula el ambiente de producción
+  - Punto de integración entre desarrollo y producción
+
+CONTENIDO BÁSICO:
+  ✓ Código completamente probado de DEVELOP
+  ✓ Features terminadas y validadas
+  ✓ Hotfixes aplicados
+  ✓ Documentación actualizada
+  ✓ Configuración similar a producción pero en ambiente staging
+  ✓ Bug fixes listos
+
+WORKFLOW:
+  - Se mergea desde: DEVELOP (después de validación)
+  - Se mergea hacia: MAIN (si todo está OK)
+  - Destino para: Testing final antes de producción
+  - Frecuencia de cambios: Media (release cycles)
+
+================================================================================
+3. RAMA: DEVELOP
+================================================================================
+
+PROPÓSITO:
+  - Rama de integración y desarrollo principal
+  - Integra todas las features completadas
+  - Base para crear nuevas features
+  - Siempre debe estar en estado funcional
+
+CONTENIDO BÁSICO:
+  ✓ Features nuevas completadas
+  ✓ Código de desarrollo más actualizado
+  ✓ Integración de múltiples features
+  ✓ Tests unitarios e integración
+  ✓ Bug fixes menores
+  ✓ Documentación de features nuevas
+  ✓ Punto de sincronización para ramas de feature
+
+WORKFLOW:
+  - Se mergea desde: FEATURE/* branches (features completadas)
+  - Se mergea hacia: STAGING (para validación)
+  - Base para: Crear nuevas ramas FEATURE/*
+  - Frecuencia de cambios: Alta (diaria)
+
+================================================================================
+4. RAMA: FEATURE/CI-CD
+================================================================================
+
+PROPÓSITO:
+  - Feature específica para implementar/mejorar CI/CD
+  - Contiene configuración y scripts de automatización
+  - Pipeline de integración y deployment continuo
+  - Validación automática de código
+
+CONTENIDO BÁSICO:
+  ✓ Archivos de configuración CI/CD (.github/workflows, .gitlab-ci.yml, etc)
+  ✓ Scripts de automatización
+  ✓ Configuración de GitHub Actions / GitLab CI / Jenkins
+  ✓ Tests automatizados
+  ✓ Linting y code quality checks
+  ✓ Build automation
+  ✓ Deployment scripts
+  ✓ Documentación de pipeline
+  ✓ Configuración de notificaciones/alertas
+
+EJEMPLO DE ARCHIVOS:
+  - .github/workflows/ci.yml (GitHub Actions)
+  - .github/workflows/deploy.yml (Deployment)
+  - .github/workflows/tests.yml (Testing)
+  - .gitlab-ci.yml (GitLab CI)
+  - Dockerfile (para containerización)
+  - docker-compose.yml (orquestación)
+  - scripts/build.sh (build automation)
+  - scripts/deploy.sh (deployment automation)
+
+WORKFLOW:
+  - Basada en: DEVELOP
+  - Se mergea hacia: DEVELOP (cuando esté completa)
+  - Después a: STAGING → MAIN
+  - Frecuencia de cambios: Media (durante desarrollo de feature)
+
+================================================================================
+FLUJO GENERAL DE TRABAJO (GIT WORKFLOW)
+================================================================================
+
+1. INICIO DE NUEVA FEATURE:
+   - Crear rama: git checkout -b FEATURE/nueva-funcionalidad (desde DEVELOP)
+   - Desarrollar y commitear cambios
+   - Hacer push a origin
+
+2. FEATURE COMPLETADA:
+   - Hacer Pull Request a DEVELOP
+   - Code review
+   - Mergear en DEVELOP
+
+3. PREPARAR RELEASE:
+   - Mergear DEVELOP → STAGING
+   - Testing final en STAGING
+   - Bugfixes si son necesarios
+
+4. RELEASE A PRODUCCIÓN:
+   - Mergear STAGING → MAIN
+   - Crear tag de versión (v1.0.0)
+   - Deployment automático a producción
+
+================================================================================
+REGLAS Y BUENAS PRÁCTICAS
+================================================================================
+
+✓ MAIN:
+  - Protegida: requiere Pull Request y aprobación
+  - Solo merges desde STAGING
+  - Crear tags para cada release
+  - No commitear directamente
+
+✓ STAGING:
+  - Requiere Pull Request
+  - Testing completo antes de mergear a MAIN
+  - Refleja ambiente de producción
+
+✓ DEVELOP:
+  - Punto de integración principal
+  - Debe estar siempre en estado funcional
+  - Testing continuo
+
+✓ FEATURE/*:
+  - Crear desde DEVELOP
+  - Nombre descriptivo: FEATURE/nombre-funcionalidad
+  - Eliminar después de mergear
+  - Un feature por rama
+
+================================================================================
+CONVENCIÓN DE COMMITS
+================================================================================
+
+feat: nueva funcionalidad
+fix: corrección de error
+docs: cambios en documentación
+style: cambios de formato
+refactor: refactorización de código
+test: agregar/modificar tests
+chore: tareas de mantenimiento
+
+Ejemplo:
+  git commit -m "feat: agregar autenticación OAuth"
+  git commit -m "fix: corregir validación de email"
+
+================================================================================
